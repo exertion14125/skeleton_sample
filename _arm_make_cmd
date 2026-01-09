@@ -1,0 +1,18 @@
+#!/bin/bash
+# Usage: _arm_make_cmd [Debug|Release]
+# Default: Debug
+
+BUILD_TYPE=${1:-Debug}
+# BUILD_TYPE=${1:-Release}
+
+BUILD_DIR="_arm_linux_build/${BUILD_TYPE}"
+
+INSTALL_DIR="/nfs/git"
+
+cmake -H. -B"${BUILD_DIR}" \
+    -DCMAKE_BUILD_TYPE="${BUILD_TYPE}" \
+    -DCMAKE_INSTALL_PREFIX="${INSTALL_DIR}" \
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+    -DUSE_ARM_TOOLCHAIN=ON \
+    -DCMAKE_TOOLCHAIN_FILE=arm_none_linux_gnuabi.cmake \
+    -G "Unix Makefiles"

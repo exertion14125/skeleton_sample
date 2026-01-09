@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+
+# Target-friendly CTest runner
+# - Run this on target (or via ssh) after installing to NFS/target path.
+# - Runs from the directory that contains CTestTestfile.cmake.
+
+BASE_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+
+# --- ctest runtime root ---
+CTEST_BASE="/data/ctest"
+export PATH="${CTEST_BASE}/bin:${PATH}"
+export CMAKE_ROOT="${CTEST_BASE}/share/cmake-3.28"
+
+# Optional: prefer app-shipped libs (if present)
+# Assumed layout (when INSTALL_SPLIT_TREE=ON):
+#   <prefix>/app/lib
+#   <prefix>/tests/<cfg>/run_ctest.sh
+APP_LIB="${BASE_DIR}/../../app/lib"
+if [ -d "${APP_LIB}" ]; then
+  export LD_LIBRARY_PATH="${APP_LIB}:${LD_LIBRARY_PATH:-}"
+fi
+
+cd "${BASE_DIR}"
+exec ctest --output-on-failure -V "$@"
